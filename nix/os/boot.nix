@@ -28,6 +28,9 @@ in
       pkgs.swtpm
     ];
     boot.initrd.systemd.services.systemd-tpm2-swtpm.serviceConfig.ExecSearchPath = "${pkgs.swtpm}/bin";
+    # UEFI systems with tpm2 do not have boot-secret available during installation that initializes the swtpm
+    boot.initrd.systemd.services.systemd-tpm2-swtpm.serviceConfig.ExecStartPre =
+      "+${lib.getExe' pkgs.coreutils "rm"} --force /.extra/boot-secret";
     boot.initrd.systemd.storePaths = [
       "${config.systemd.package}/lib/systemd/systemd-tpm2-swtpm"
     ];
