@@ -14,11 +14,11 @@
     };
 
     xnode-manager = {
-      url = "github:Openmesh-Network/xnode-manager/WIP";
+      url = "github:Openmesh-Network/xnode-manager/v2";
       inputs.xnode-builders.follows = "xnode-builders";
     };
     xnode-auth = {
-      url = "github:Openmesh-Network/xnode-auth/dev";
+      url = "github:Openmesh-Network/xnode-auth/v2";
       inputs.xnode-builders.follows = "xnode-builders";
     };
   };
