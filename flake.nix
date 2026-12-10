@@ -34,12 +34,26 @@
     ];
   };
 
-  outputs = inputs: {
-    nixosModules = {
-      default = import ./nix/os.nix { inherit inputs; };
-      app = import ./nix/app.nix { inherit inputs; };
-      dns = ./nix/dns.nix;
-      reverse-proxy = ./nix/reverse-proxy.nix;
+  outputs =
+    inputs@{ self, nixpkgs, ... }:
+    {
+      nixosModules = {
+        default = import ./nix/os.nix { inherit inputs; };
+        app = import ./nix/app.nix { inherit inputs; };
+        dns = ./nix/dns.nix;
+        reverse-proxy = ./nix/reverse-proxy.nix;
+      };
+
+      checks = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          xnodeos-install = import ./tests/xnodeos-install.nix {
+            inherit inputs self pkgs system;
+          };
+        }
+      );
     };
-  };
 }

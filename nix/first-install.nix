@@ -4,7 +4,7 @@
     system.build.first-install = pkgs.writeShellScript "first-install" ''
       toplevel="__TOPLEVEL__"
       "$toplevel/activate" || echo "Failed to activate"
-      "$toplevel/sw/bin/systemd-tmpfiles" --create --remove -E || echo "Failed to setup tmpfiles"
+      "${config.systemd.package}/bin/systemd-tmpfiles" --create --remove -E || echo "Failed to setup tmpfiles"
       NIXOS_INSTALL_BOOTLOADER=1 "$toplevel/bin/switch-to-configuration" boot
     '';
 

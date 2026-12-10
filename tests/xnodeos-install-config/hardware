@@ -1,0 +1,1 @@
+{"version":1,"system":"x86_64-linux","virtualisation":"kvm","hardware":{"cpu":[{"vendor_name":"AuthenticAMD","name":"QEMU Virtual CPU version 2.5+","family":15,"model":6,"stepping":3}]}}
