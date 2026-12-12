@@ -41,11 +41,11 @@ cp /etc/xnodeos-config-lock /var/lib/xnode-manager/host/config/flake.lock
 if [[ $VERSION_LOCK == "EXACT" ]]; then
   : # No need to do anything, the included flake.nix is already locked to exact
 fi
-if [[ $VERSION_LOCK == "MAYOR" || ! $VERSION_LOCK ]]; then
+if [[ $VERSION_LOCK == "MAJOR" || ! $VERSION_LOCK ]]; then
   sed -i -E 's|"github:Openmesh-Network/xnodeos/v([0-9]+)\.[0-9]+\.[0-9]+"|"github:Openmesh-Network/xnodeos/v\1"|g' /var/lib/xnode-manager/host/config/flake.nix
 fi
 if [[ $VERSION_LOCK == "NONE" ]]; then
-  sed -i 's|"github:Openmesh-Network/xnodeos/v[0-9]+\.[0-9]+\.[0-9]+"|"github:Openmesh-Network/xnodeos"|g' /var/lib/xnode-manager/host/config/flake.nix
+  sed -i -E 's|"github:Openmesh-Network/xnodeos/v[0-9]+\.[0-9]+\.[0-9]+"|"github:Openmesh-Network/xnodeos"|g' /var/lib/xnode-manager/host/config/flake.nix
 fi
 
 # Apply environmental variable configuration
@@ -75,12 +75,12 @@ fi
 disko --mode destroy,format,mount --flake /var/lib/xnode-manager/host/config#xnode --no-deps --yes-wipe-all-disks
 if [[ ${#OUTPUT_DISKS[@]} -gt 1 ]]; then
   # Multiple disks
-  BRTFS_MODE="--data single --metadata raid1"
+  BRTFS_MODE=(--data single --metadata raid1)
 else
   # Single disk
-  BRTFS_MODE="--data single --metadata dup"
+  BRTFS_MODE=(--data single --metadata dup)
 fi
-mkfs.btrfs --force --label ROOT ${BRTFS_MODE} ${OUTPUT_DISKS[@]}
+mkfs.btrfs --force --label ROOT "${BRTFS_MODE[@]}" "${OUTPUT_DISKS[@]}"
 sleep 1 # /dev/disk/by-label/ROOT isn't available instantly
 
 # Create subvolumes and mount disks 

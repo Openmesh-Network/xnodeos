@@ -1,0 +1,1 @@
+{"version":1,"system":"aarch64-linux","virtualisation":"kvm","hardware":{"cpu":[{"vendor_name":"ARM","name":"Cortex-A57"}]}}

@@ -35,7 +35,7 @@
   };
 
   outputs =
-    inputs@{ self, nixpkgs, ... }:
+    inputs@{ nixpkgs, ... }:
     {
       nixosModules = {
         default = import ./nix/os.nix { inherit inputs; };
@@ -44,15 +44,42 @@
         reverse-proxy = ./nix/reverse-proxy.nix;
       };
 
-      checks = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (
+      checks = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+
+          nixSrc = nixpkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = nixpkgs.lib.fileset.unions [
+              ./flake.nix
+              ./config/flake.nix
+              ./install.sh
+              ./installer
+              ./nix
+              ./tests
+            ];
+          };
         in
         {
           xnodeos-install = import ./tests/xnodeos-install.nix {
-            inherit inputs self pkgs system;
+            inherit inputs system pkgs;
           };
+
+          xnodeos-format = pkgs.runCommand "xnodeos-format" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+            find ${nixSrc} -name '*.nix' -print0 | xargs -0 nixfmt --check
+            touch $out
+          '';
+
+          xnodeos-shellcheck =
+            pkgs.runCommand "xnodeos-shellcheck" { nativeBuildInputs = [ pkgs.shellcheck ]; }
+              ''
+                shellcheck --shell=bash \
+                  ${nixSrc}/install.sh \
+                  ${nixSrc}/installer/install.sh \
+                  ${nixSrc}/nix/os/scripts/esp-sync.sh
+                touch $out
+              '';
         }
       );
     };
