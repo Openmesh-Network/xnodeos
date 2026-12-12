@@ -1,0 +1,130 @@
+name: Staging
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+concurrency:
+  group: staging-ci
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Connect to Cachix
+        uses: cachix/cachix-action@v18
+        with:
+          name: openmesh
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build and cache checks
+        shell: bash
+        run: |
+          set -o pipefail
+          nix flake check \
+            --accept-flake-config \
+            --fallback \
+            --print-build-logs \
+            --print-out-paths \
+            --option system-features "nixos-test benchmark big-parallel kvm" \
+            | cachix push openmesh
+
+      - name: Use config from branch
+        run: sed -i -e "s|\"github:Openmesh-Network/xnodeos\"|\"github:Openmesh-Network/xnodeos/${GITHUB_REF_NAME}\"|g" ./config/flake.nix
+
+      - name: Set system
+        run: sed -i "s/x86_64/$(uname -m)/" ./config/xnode-config/hardware
+
+      - name: Build and cache default config
+        shell: bash
+        run: |
+          set -o pipefail
+          nix build \
+            ./config#nixosConfigurations.xnode.config.system.build.toplevel \
+            --accept-flake-config \
+            --fallback \
+            --print-out-paths \
+            | cachix push openmesh
+
+  check:
+    needs: cache
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Connect to Cachix
+        uses: cachix/cachix-action@v18
+        with:
+          name: openmesh
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Nix flake check
+        run: |
+          nix flake check \
+            --accept-flake-config \
+            --print-build-logs \
+            --option system-features "nixos-test benchmark big-parallel kvm"
+
+  merge-version:
+    needs: check
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Fast-forward active version branch
+        env:
+          ACTIVE: ${{ vars.ACTIVE_VERSION_BRANCH }}
+        run: |
+          : "${ACTIVE:?ACTIVE_VERSION_BRANCH is not set}"
+          git push origin "$GITHUB_SHA:refs/heads/$ACTIVE"
