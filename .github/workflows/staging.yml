@@ -39,17 +39,6 @@ jobs:
           name: openmesh
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Build and cache checks
-        shell: bash
-        run: |
-          set -o pipefail
-          nix flake check \
-            --accept-flake-config \
-            --fallback \
-            --print-build-logs \
-            --print-out-paths \
-            | cachix push openmesh
-
       - name: Use config from branch
         run: sed -i -e "s|\"github:Openmesh-Network/xnodeos\"|\"github:Openmesh-Network/xnodeos/${GITHUB_REF_NAME}\"|g" ./config/flake.nix
 

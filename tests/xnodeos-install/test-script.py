@@ -11,12 +11,11 @@ FAILURE_OBSERVATION_SECONDS = 60
 AUTO_RESTART_SUBSTATES = {"auto-restart", "auto-restart-queued"}
 
 
-def service_states(machine):
+def unit_states(machine):
     states = {}
     for block in machine.succeed(
         "systemctl show --property=Id --property=ActiveState "
-        "--property=SubState --property=NRestarts --property=Result "
-        "-- '*.service'"
+        "--property=SubState --property=NRestarts --property=Result -- '*'"
     ).split("\n\n"):
         props = {}
         for line in block.strip().splitlines():
@@ -59,8 +58,8 @@ def check_boot(machine, phase):
     )
 
     # Poll and accumulate failures: a unit that fails and is restarted can
-    # disappear from `systemctl --failed` before the end of the window.
-    baseline = service_states(machine)
+    # disappear before the end of the window.
+    baseline = unit_states(machine)
     baseline_restarts = {
         unit: nrestarts for unit, (_, _, nrestarts, _) in baseline.items()
     }
@@ -74,12 +73,7 @@ def check_boot(machine, phase):
     failed_units = set()
     deadline = time.monotonic() + FAILURE_OBSERVATION_SECONDS
     while True:
-        for line in machine.succeed(
-            "systemctl --failed --no-legend --plain"
-        ).strip().splitlines():
-            failed_units.add(line.split()[0])
-
-        for unit, (active, sub, nrestarts, result) in service_states(machine).items():
+        for unit, (active, sub, nrestarts, result) in unit_states(machine).items():
             if active == "failed":
                 failed_units.add(unit)
             elif sub in AUTO_RESTART_SUBSTATES and result != "success":
