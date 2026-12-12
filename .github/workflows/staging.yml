@@ -48,7 +48,6 @@ jobs:
             --fallback \
             --print-build-logs \
             --print-out-paths \
-            --option system-features "nixos-test benchmark big-parallel kvm" \
             | cachix push openmesh
 
       - name: Use config from branch
@@ -98,8 +97,7 @@ jobs:
         run: |
           nix flake check \
             --accept-flake-config \
-            --print-build-logs \
-            --option system-features "nixos-test benchmark big-parallel kvm"
+            --print-build-logs
 
   merge-version:
     needs: check

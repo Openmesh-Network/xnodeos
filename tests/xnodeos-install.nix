@@ -38,6 +38,10 @@ pkgs.testers.runNixOSTest {
 
   globalTimeout = 2 * 60 * 60;
 
+  # QEMU uses accel=kvm:tcg, so builders without /dev/kvm still run this test
+  # under TCG; don't restrict scheduling to KVM-capable machines.
+  requiredFeatures.kvm = false;
+
   nodes.installer = import ./xnodeos-install/installer.nix {
     inherit (pkgs) lib;
     inherit inputs prebuilt tpmQemuOptions;
