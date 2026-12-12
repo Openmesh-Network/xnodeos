@@ -1,53 +1,6 @@
 import datetime as dt
-import os
 import shlex
-import subprocess
 import time
-
-tpm_dir = os.environ["NIX_BUILD_TOP"]
-os.makedirs(f"{tpm_dir}/swtpm", exist_ok=True)
-tpm_proc = None
-
-# A single swtpm instance serves one client and exits when that client
-# disconnects, so restart it (keeping the persisted state) before each boot.
-def start_swtpm():
-    global tpm_proc
-    if tpm_proc is not None:
-        try:
-            tpm_proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            tpm_proc.terminate()
-            tpm_proc.wait()
-
-    socket_path = f"{tpm_dir}/swtpm-sock"
-    try:
-        os.unlink(socket_path)
-    except FileNotFoundError:
-        pass
-
-    tpm_proc = subprocess.Popen(
-        [
-            "@swtpm@",
-            "socket",
-            "--tpmstate",
-            f"dir={tpm_dir}/swtpm",
-            "--ctrl",
-            f"type=unixio,path={socket_path}",
-            "--tpm2",
-        ]
-    )
-
-    deadline = time.monotonic() + 10
-    while not os.path.exists(socket_path):
-        rc = tpm_proc.poll()
-        if rc is not None:
-            raise RuntimeError(f"swtpm exited immediately with status {rc}")
-        if time.monotonic() > deadline:
-            raise RuntimeError("swtpm did not create its socket")
-        time.sleep(0.05)
-
-
-start_swtpm()
 
 # Watch for services that fail after a successful start, for example after a
 # network timeout.
@@ -216,10 +169,9 @@ while True:
 
 installer.wait_for_shutdown(timeout=dt.timedelta(minutes=10))
 
-# The target boots the disk the installer wrote. Sharing `state_dir` makes the
-# relative `./empty0.qcow2` refer to the same file.
+# The target boots the disk the installer wrote. Sharing `state_dir`
+# makes the relative `./empty0.qcow2` refer to the same file.
 target.state_dir = installer.state_dir
-start_swtpm()
 target.start()
 try:
     check_boot(target, "first boot")
@@ -228,7 +180,6 @@ finally:
 
 # Second boot: the pcrlock policy written by the first boot must allow the TPM
 # to unlock the disk unattended.
-start_swtpm()
 target.start()
 try:
     check_boot(target, "second boot")

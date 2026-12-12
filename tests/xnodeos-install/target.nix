@@ -1,6 +1,5 @@
 {
   isAarch64,
-  tpmQemuOptions,
 }:
 {
   virtualisation = {
@@ -13,7 +12,6 @@
     efi.keepVariables = false;
     memorySize = 4096;
     cores = 4;
-    qemu.options = tpmQemuOptions;
 
     # This node is only used to provide the QEMU invocation for the installed
     # disk, never booted from its own configuration.

@@ -2,7 +2,6 @@
   lib,
   inputs,
   prebuilt,
-  tpmQemuOptions,
   xnodeosSource,
   xnodeConfigDir,
   generatedFlake,
@@ -35,7 +34,6 @@
     memorySize = 4096;
     cores = 4;
     emptyDiskImages = [ { size = 20480; } ];
-    qemu.options = tpmQemuOptions;
     additionalPaths = [
       prebuilt
       xnodeosSource.outPath

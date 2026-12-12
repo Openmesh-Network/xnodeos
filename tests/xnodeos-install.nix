@@ -23,15 +23,7 @@ let
       ];
     }).config.system.build.toplevel;
 
-  tpmQemuOptions = [
-    "-chardev socket,id=chrtpm,path=$NIX_BUILD_TOP/swtpm-sock"
-    "-tpmdev emulator,id=tpm0,chardev=chrtpm"
-    "-device ${if isAarch64 then "tpm-tis-device" else "tpm-tis"},tpmdev=tpm0"
-  ];
-
-  testScript = builtins.replaceStrings [ "@swtpm@" ] [ "${pkgs.swtpm}/bin/swtpm" ] (
-    builtins.readFile ./xnodeos-install/test-script.py
-  );
+  testScript = builtins.readFile ./xnodeos-install/test-script.py;
 in
 pkgs.testers.runNixOSTest {
   name = "xnodeos-install";
@@ -44,7 +36,7 @@ pkgs.testers.runNixOSTest {
 
   nodes.installer = import ./xnodeos-install/installer.nix {
     inherit (pkgs) lib;
-    inherit inputs prebuilt tpmQemuOptions;
+    inherit inputs prebuilt;
     inherit (offline)
       xnodeosSource
       xnodeConfigDir
@@ -57,7 +49,7 @@ pkgs.testers.runNixOSTest {
   };
 
   nodes.target = import ./xnodeos-install/target.nix {
-    inherit isAarch64 tpmQemuOptions;
+    inherit isAarch64;
   };
 
   inherit testScript;
