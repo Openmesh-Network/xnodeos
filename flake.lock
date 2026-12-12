@@ -289,11 +289,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "lastModified": 1796840808,
+        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -467,11 +467,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795546898,
-        "narHash": "sha256-4+mdlA9FTg6FOcGJzroykuXD5RSz3Yu3V1Ip1EtdNBc=",
+        "lastModified": 1797015968,
+        "narHash": "sha256-qu82jG6IrsUlG/ngwkIxbacUTd/q28XfBaOOj7/BBh0=",
         "owner": "Openmesh-Network",
         "repo": "xnode-auth",
-        "rev": "8e468305613128d51933cfe468574f267c204f2b",
+        "rev": "67d9e9150536017f9b406b813524eae60a025058",
         "type": "github"
       },
       "original": {
@@ -495,11 +495,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796057645,
-        "narHash": "sha256-YTxtwyMDG3SD/9RTU8wEooZ3HCCbphrFYYJWEuZhaik=",
+        "lastModified": 1796736704,
+        "narHash": "sha256-cNbIGi+8YkM/3WAB3NNXNSVpUrAE3h8IjvnbPf9Gifc=",
         "owner": "Openmesh-Network",
         "repo": "xnode-builders",
-        "rev": "d5fec0cbcda25f3e00d81906be1475c501fd2b0e",
+        "rev": "4d80fc4dbb455c59f4799db2e26012f46052594e",
         "type": "github"
       },
       "original": {
@@ -515,11 +515,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795448045,
-        "narHash": "sha256-221BDRWLNZ5d7j93DoUbaQRRsZbpZ/3LIbOEzzznM74=",
+        "lastModified": 1797016706,
+        "narHash": "sha256-FJxnRtIOQ13vgb+i3uTm3VxrOpeXZO78xja+J9VW4Sw=",
         "owner": "Openmesh-Network",
         "repo": "xnode-manager",
-        "rev": "f8a7a169a4a08b2eb111115a0e2da0b4edbf3183",
+        "rev": "4e17ce1fb6273a86cd26dc1f581ca8dc157341f1",
         "type": "github"
       },
       "original": {
