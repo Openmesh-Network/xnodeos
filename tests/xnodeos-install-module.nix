@@ -40,4 +40,10 @@
   system.nixos.revision = lib.mkForce "constant-nixos-revision";
   system.nixos.versionSuffix = lib.mkForce "test";
   system.nixos.label = lib.mkForce "test";
+
+  # The test has no network, and its generated lock references local store
+  # paths that are not part of the installed closure. The daily, persistently
+  # randomized auto-update timer can therefore fire during a boot and fail
+  # nondeterministically. Updates are not what this test verifies.
+  xnode.auto-update.enable = lib.mkForce false;
 }

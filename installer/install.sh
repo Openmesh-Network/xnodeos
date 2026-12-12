@@ -6,7 +6,7 @@ DISKS=()
 mapfile -t DISKS < <(
   lsblk --nodeps --json |
     jq -r '.blockdevices[] | select(.type=="disk" and .rm==false and .ro==false) | .name' |
-    grep -v '^zram' # Exclude zram
+    grep -v -e '^zram' -e '^mtd' # Exclude zram and raw flash devices (e.g. UEFI firmware on aarch64)
 )
 
 # Collect list of disks after formatting
