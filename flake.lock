@@ -260,11 +260,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1797189117,
+        "narHash": "sha256-zsKOzohNknKI3FfrbWAdSFvq2di/VyGUHtca4IMzQO8=",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1142255.39b5f66b5e5b/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -454,11 +454,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797181646,
-        "narHash": "sha256-zQd2fID+hDHlXkttSedQkn4Be6E/96hoN0vhOk+wNUU=",
+        "lastModified": 1797273672,
+        "narHash": "sha256-XquMedntZckpLTH3vdfs4inDr3hqk4JR5/UlBjLq7lI=",
         "owner": "Openmesh-Network",
         "repo": "xnode-auth",
-        "rev": "e0b146f6c203c05d63691ad0b09fde103d9faca8",
+        "rev": "53f712c3685dccdaca418fd4f0694e33b102e6fd",
         "type": "github"
       },
       "original": {
@@ -502,11 +502,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797182579,
-        "narHash": "sha256-WGRqoX0Eu0jPwenH3/y7b+dllSFzH+hpkAo2QBx3MzE=",
+        "lastModified": 1797274668,
+        "narHash": "sha256-hIPZB1VpnGprHi/ZWqvKemgZGGRj6Yc7AT+FSItKVrg=",
         "owner": "Openmesh-Network",
         "repo": "xnode-manager",
-        "rev": "467e2bf1f39430314f743bbea6fb10666c44d640",
+        "rev": "f360d25ba5fff4065aba0fd2b75d64b080cbbd4a",
         "type": "github"
       },
       "original": {
