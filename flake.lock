@@ -454,11 +454,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797374690,
-        "narHash": "sha256-u2nx3QTtz16V30tvxZX4XyVE/s/+jCUbCPdDNU0YdAw=",
+        "lastModified": 1797429643,
+        "narHash": "sha256-/xDtb1tW9laAlB3uXLNI13gqaf/82k45t2dJJHiKlr4=",
         "owner": "Openmesh-Network",
         "repo": "xnode-auth",
-        "rev": "697d267a2ca1464700e3f390a13df13e5f3b824b",
+        "rev": "39386a5bc2dbc2bc03c7fc1750a1b1e84a71b67e",
         "type": "github"
       },
       "original": {
@@ -502,11 +502,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797375236,
-        "narHash": "sha256-C+2WLdqGpbcRaNmmlhDmBUEJa6pktkz9zZTpTgr4rw0=",
+        "lastModified": 1797430219,
+        "narHash": "sha256-CGOftJAOjB7hBlngla1QiadxPHW7q15VjOrR1qRzULI=",
         "owner": "Openmesh-Network",
         "repo": "xnode-manager",
-        "rev": "d0d4ad85bc8098713b24ffe30e23a24cc28d5772",
+        "rev": "2794f3032cc365ba38ab962176898141194a4a5e",
         "type": "github"
       },
       "original": {
