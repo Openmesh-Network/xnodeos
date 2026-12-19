@@ -11,6 +11,13 @@ FAILURE_OBSERVATION_SECONDS = 60
 AUTO_RESTART_SUBSTATES = {"auto-restart", "auto-restart-queued"}
 
 
+def is_allowed(unit, allowed):
+    return any(
+        unit == pattern or (pattern.endswith("*") and unit.startswith(pattern[:-1]))
+        for pattern in allowed
+    )
+
+
 def unit_states(machine):
     states = {}
     for block in machine.succeed(
@@ -96,7 +103,9 @@ def check_boot(machine, phase):
         except Exception as error:
             return f"(could not read journal: {error})"
 
-    unexpected = sorted(failed_units - ALLOWED_FAILED)
+    unexpected = sorted(
+        unit for unit in failed_units if not is_allowed(unit, ALLOWED_FAILED)
+    )
     if unexpected:
         for unit in unexpected:
             print(f"{phase}: journal for {unit}:\n{unit_journal(unit)}")
@@ -105,7 +114,7 @@ def check_boot(machine, phase):
     unexpected = {
         unit: reason
         for unit, reason in crash_loops.items()
-        if unit not in ALLOWED_RESTARTS
+        if not is_allowed(unit, ALLOWED_RESTARTS)
     }
     if unexpected:
         for unit in sorted(unexpected):
@@ -119,6 +128,12 @@ ALLOWED_FAILED = {
     # Needs external network access (STUN/DNS), which the test does not
     # provide.
     "yggdrasil-jumper.service",
+    # XnodeOS uses selfsigned certificates, but NixOS still starts the ACME
+    # account service generated for nginx's `enableACME` vhosts. Registering
+    # an account needs external network access, which the test does not
+    # provide. Match by prefix because the hash in the unit name is derived
+    # from the ACME configuration.
+    "acme-account-*.service",
 }
 
 ALLOWED_RESTARTS = {
