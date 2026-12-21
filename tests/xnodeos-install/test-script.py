@@ -1,6 +1,7 @@
 import datetime as dt
 import shlex
 import time
+import re
 
 # Watch for services that fail after a successful start, for example after a
 # network timeout.
@@ -13,7 +14,8 @@ AUTO_RESTART_SUBSTATES = {"auto-restart", "auto-restart-queued"}
 
 def is_allowed(unit, allowed):
     return any(
-        unit == pattern or (pattern.endswith("*") and unit.startswith(pattern[:-1]))
+        unit == pattern if isinstance(pattern, str)
+        else pattern.fullmatch(unit) is not None
         for pattern in allowed
     )
 
@@ -133,7 +135,7 @@ ALLOWED_FAILED = {
     # an account needs external network access, which the test does not
     # provide. Match by prefix because the hash in the unit name is derived
     # from the ACME configuration.
-    "acme-account-*.service",
+    re.compile(r"acme-account-[0-9a-f]+\.service"),
 }
 
 ALLOWED_RESTARTS = {
