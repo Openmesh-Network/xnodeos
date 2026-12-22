@@ -46,15 +46,7 @@ jobs:
         run: sed -i "s/x86_64/$(uname -m)/" ./config/xnode-config/hardware
 
       - name: Build and cache default config
-        shell: bash
-        run: |
-          set -o pipefail
-          nix build \
-            ./config#nixosConfigurations.xnode.config.system.build.toplevel \
-            --accept-flake-config \
-            --fallback \
-            --print-out-paths \
-            | cachix push openmesh
+        run: nix build ./config#nixosConfigurations.xnode.config.system.build.toplevel --accept-flake-config
 
   check:
     needs: cache
@@ -76,17 +68,9 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
 
-      - name: Connect to Cachix
-        uses: cachix/cachix-action@v18
-        with:
-          name: openmesh
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-
       - name: Nix flake check
         run: |
-          nix flake check \
-            --accept-flake-config \
-            --print-build-logs
+          nix flake check --accept-flake-config --print-build-logs
 
   merge-version:
     needs: check
