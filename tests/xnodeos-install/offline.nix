@@ -181,27 +181,20 @@ let
   # CI and not tracked, so provide a placeholder and apply the test-only
   # installer patches here.
   installerTree = pkgs.runCommandLocal "xnodeos-installer-config" { } ''
-        mkdir -p $out/installer $out/config
-        cp ${../../installer/config.nix} $out/installer/config.nix
-        cp ${../../installer/install.sh} $out/installer/install.sh
-        cp ${../../config/flake.nix} $out/config/flake.nix
-        printf '%s' '{"nodes":{},"root":"root","version":7}' > $out/config/flake.lock
+    mkdir -p $out/installer $out/config
+    cp ${../../installer/config.nix} $out/installer/config.nix
+    cp ${../../installer/install.sh} $out/installer/install.sh
+    cp ${../../config/flake.nix} $out/config/flake.nix
+    printf '%s' '{"nodes":{},"root":"root","version":7}' > $out/config/flake.lock
 
-        # Pre-seed files that production detects, so the installed
-        # `xnode-config` stays byte-for-byte identical to the prebuilt one.
-        substituteInPlace $out/installer/install.sh \
-          --replace-fail 'nixos-facter -o /var/lib/xnode-manager/host/config/xnode-config/hardware' \
-          'if [ ! -e /var/lib/xnode-manager/host/config/xnode-config/hardware ]; then nixos-facter -o /var/lib/xnode-manager/host/config/xnode-config/hardware; fi' \
-          --replace-fail '[ -d /sys/firmware/efi ] && BOOT="UEFI" || BOOT="BIOS"' 'if [ ! -e /var/lib/xnode-manager/host/config/xnode-config/boot ]; then
-          [ -d /sys/firmware/efi ] && BOOT="UEFI" || BOOT="BIOS"
-          fi'
-
-        # The offline target store must already contain the prebuilt system;
-        # rebuilding it from source is not possible without the build tools.
-        substituteInPlace $out/installer/install.sh \
-          --replace-fail '# Build configuration' '# Build configuration (test-only: seed the prebuilt closure)
-    nix copy --no-check-sigs --to /mnt "$(readlink -f /etc/xnodeos-config-cache)"
-    nix copy --no-check-sigs --to /mnt ${xnodeosSource.outPath}'
+    # Pre-seed files that production detects, so the installed
+    # `xnode-config` stays byte-for-byte identical to the prebuilt one.
+    substituteInPlace $out/installer/install.sh \
+      --replace-fail 'nixos-facter -o /var/lib/xnode-manager/host/config/xnode-config/hardware' \
+      'if [ ! -e /var/lib/xnode-manager/host/config/xnode-config/hardware ]; then nixos-facter -o /var/lib/xnode-manager/host/config/xnode-config/hardware; fi' \
+      --replace-fail '[ -d /sys/firmware/efi ] && BOOT="UEFI" || BOOT="BIOS"' 'if [ ! -e /var/lib/xnode-manager/host/config/xnode-config/boot ]; then
+      [ -d /sys/firmware/efi ] && BOOT="UEFI" || BOOT="BIOS"
+      fi'
   '';
 in
 {

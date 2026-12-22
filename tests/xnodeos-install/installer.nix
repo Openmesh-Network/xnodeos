@@ -2,6 +2,7 @@
   lib,
   inputs,
   prebuilt,
+  buildInputsSeed,
   xnodeosSource,
   xnodeConfigDir,
   generatedFlake,
@@ -36,6 +37,7 @@
     emptyDiskImages = [ { size = 20480; } ];
     additionalPaths = [
       prebuilt
+      buildInputsSeed
       xnodeosSource.outPath
     ]
     ++ map nodePath nodeNames;
