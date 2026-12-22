@@ -17,37 +17,46 @@ in
   config = lib.mkMerge [
     {
       boot.initrd.supportedFilesystems.vfat = true;
+      boot.initrd.services.udev.rules = ''
+        SUBSYSTEM=="block", KERNEL=="dm-*", ATTR{dm/name}=="disk[0-9]*", SYMLINK+="xnode-root"
+      '';
+      services.udev.extraRules = ''
+        SUBSYSTEM=="block", KERNEL=="dm-*", ATTR{dm/name}=="disk[0-9]*", SYMLINK+="xnode-root"
+      '';
 
       fileSystems = {
         "/" = {
-          label = "ROOT";
+          device = "/dev/xnode-root";
           fsType = "btrfs";
           options = [
             "lazytime"
             "noatime"
             "compress-force=zstd:1"
             "subvol=root"
+            "degraded"
             "user_subvol_rm_allowed"
           ];
         };
         "/nix" = {
-          label = "ROOT";
+          device = "/dev/xnode-root";
           fsType = "btrfs";
           options = [
             "lazytime"
             "noatime"
             "compress-force=zstd:1"
             "subvol=nix"
+            "degraded"
           ];
         };
         "/boot" = {
-          label = "ROOT";
+          device = "/dev/xnode-root";
           fsType = "btrfs";
           options = [
             "lazytime"
             "noatime"
             "compress-force=zstd:1"
             "subvol=boot"
+            "degraded"
           ];
         };
       };
@@ -55,56 +64,61 @@ in
     {
       disko.devices = {
         disk = builtins.listToAttrs (
-          lib.lists.imap0 (index: disk: {
-            name = "disk${builtins.toString index}";
-            value = {
-              device = "/dev/${disk}";
-              type = "disk";
-              content = {
-                type = "gpt";
-                partitions = {
-                  ESP = {
-                    size = "1G";
-                    type = "EF00";
-                    content = {
-                      type = "filesystem";
-                      format = "vfat";
-                      extraArgs = [
-                        "-n"
-                        "EFI"
-                      ];
-                      mountpoint = "/boot${builtins.toString index}";
-                      mountOptions = [
-                        "umask=0077"
-                      ];
+          lib.lists.imap0 (
+            index: disk:
+            let
+              disk-parts = lib.splitString " " disk;
+              path = lib.elemAt disk-parts 0;
+              volume-key = lib.elemAt disk-parts 1;
+            in
+            {
+              name = "disk${builtins.toString index}";
+              value = {
+                device = "/dev/${path}";
+                type = "disk";
+                content = {
+                  type = "gpt";
+                  partitions = {
+                    ESP = {
+                      size = "1G";
+                      type = "EF00";
+                      content = {
+                        type = "filesystem";
+                        format = "vfat";
+                        extraArgs = [
+                          "-n"
+                          "EFI"
+                        ];
+                        mountpoint = "/boot${builtins.toString index}";
+                        mountOptions = [
+                          "umask=0077"
+                        ];
+                      };
                     };
-                  };
-                  LUKS = {
-                    size = "100%";
-                    content = {
-                      type = "luks";
-                      name = "disk${builtins.toString index}";
-                      passwordFile = "/tmp/secret.key";
-                      settings = {
-                        allowDiscards = true;
-                        bypassWorkqueues = true;
+                    LUKS = {
+                      size = "100%";
+                      content = {
+                        type = "luks";
+                        name = "disk${builtins.toString index}";
+                        passwordFile = "/tmp/secret.key";
+                        settings = {
+                          allowDiscards = true;
+                          bypassWorkqueues = true;
+                          crypttabExtraOpts = [
+                            "tpm2-device=auto"
+                            "fixate-volume-key=${volume-key}"
+                            "nofail"
+                          ];
+                        };
                       };
                     };
                   };
                 };
               };
-            };
-          }) disks
+            }
+          ) disks
         );
       };
-    }
-    {
-      # Attempt unattended unlock using TPM2
-      boot.initrd.luks.devices = lib.mapAttrs (name: disk: {
-        crypttabExtraOpts = [
-          "tpm2-device=auto"
-        ];
-      }) config.disko.devices.disk;
     }
     {
       services.btrfs.autoScrub = {
@@ -112,7 +126,7 @@ in
         fileSystems = [ "/" ];
       };
 
-      services.beesd.filesystems."ROOT".spec = "LABEL=ROOT";
+      services.beesd.filesystems."ROOT".spec = "/dev/xnode-root";
 
       systemd.services.esp-sync = {
         wantedBy = [ "multi-user.target" ];

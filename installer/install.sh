@@ -9,14 +9,20 @@ mapfile -t DISKS < <(
     grep -v -e '^zram' -e '^mtd' # Exclude zram and raw flash devices (e.g. UEFI firmware on aarch64)
 )
 
+# Volume key hashes to prevent disk spoofing, empty until the disks are formatted
+DISK_VOLUME_KEYS=()
+for i in "${!DISKS[@]}"; do
+  DISK_VOLUME_KEYS+=("")
+done
+
 # Collect list of disks after formatting
 OUTPUT_DISKS=()
 for i in "${!DISKS[@]}"; do
   OUTPUT_DISKS+=("/dev/mapper/disk${i}")
 done
 
-# Save disk configuration
-DISKSTR=$(printf "%s\n" "${DISKS[@]}")
+# Save disk configuration ("<disk> <volume key hash>")
+DISKSTR=$(for i in "${!DISKS[@]}"; do echo "${DISKS[$i]} ${DISK_VOLUME_KEYS[$i]}"; done)
 echo -n "$DISKSTR" > /var/lib/xnode-manager/host/config/xnode-config/disks
 
 # Generate disk encryption key
@@ -95,6 +101,26 @@ mount --mkdir -o lazytime,noatime,compress-force=zstd:1,subvol=boot /dev/disk/by
 for i in "${!DISKS[@]}"; do
   mount --mkdir -o umask=0077 "/dev/disk/by-partlabel/disk-disk${i}-ESP" "/mnt/boot${i}"
 done
+
+# Calculate the volume key hash of each disk
+for i in "${!DISKS[@]}"; do
+  LUKS_PART="/dev/disk/by-partlabel/disk-disk${i}-LUKS"
+  LUKS_UUID=$(cryptsetup luksUUID "$LUKS_PART" | tr 'A-F' 'a-f')
+  VOLUME_KEY=$(
+    cryptsetup luksDump --dump-volume-key --batch-mode --key-file /tmp/secret.key "$LUKS_PART" |
+      awk '/^MK dump:/ { sub(/^[^:]*:/, ""); f = 1 } f' |
+      tr -dc '0-9a-f'
+  )
+  DISK_VOLUME_KEYS[i]=$(
+    printf 'cryptsetup:disk%s:%s' "$i" "$LUKS_UUID" |
+      openssl dgst -sha256 -mac HMAC -macopt "hexkey:${VOLUME_KEY}" |
+      awk '{print $NF}'
+  )
+done
+
+# Save disk configuration again, now with volume keys set
+DISKSTR=$(for i in "${!DISKS[@]}"; do echo "${DISKS[$i]} ${DISK_VOLUME_KEYS[$i]}"; done)
+echo -n "$DISKSTR" > /var/lib/xnode-manager/host/config/xnode-config/disks
 
 if [ ! -e /sys/class/tpm/tpm0 ]; then
   # No physical TPM2, create virtual

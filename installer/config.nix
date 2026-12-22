@@ -71,13 +71,6 @@
               ln -s ${config.systemd.package}/lib/systemd/systemd-pcrlock $out/bin/systemd-pcrlock
             '';
           };
-          systemd-tpm2-swtpm = pkgs.stdenv.mkDerivation {
-            name = "systemd-tpm2-swtpm";
-            buildCommand = ''
-              mkdir -p $out/bin
-              ln -s ${config.systemd.package}/lib/systemd/systemd-tpm2-swtpm $out/bin/systemd-tpm2-swtpm
-            '';
-          };
         in
         [
           pkgs.util-linux
@@ -87,9 +80,9 @@
           pkgs.disko
           pkgs.nixos-facter
           pkgs.sbctl
+          pkgs.openssl
           config.systemd.package
           systemd-pcrlock
-          systemd-tpm2-swtpm
 
           # Disko dependencies
 
