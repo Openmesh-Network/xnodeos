@@ -13,6 +13,21 @@
   ];
 
   config = {
+    # Temp fix until https://github.com/NixOS/nixpkgs/commit/e47e30230afb reaches nixos-unstable
+    system.build.netbootRamdisk = lib.mkForce (
+      pkgs.makeInitrdNG {
+        inherit (config.boot.initrd) compressor compressorArgs;
+        prepend = [ "${config.system.build.initialRamdisk}/initrd" ];
+        contents = [
+          {
+            source = config.system.build.squashfsStore;
+            target = "/nix-store.squashfs";
+          }
+        ];
+        symlinks = { }; # callPackage would inject the symlinks *package* here
+      }
+    );
+
     boot.initrd.compressor = "xz";
 
     # https://github.com/nix-community/nixos-images/blob/main/nix/kexec-installer/module.nix#L50
