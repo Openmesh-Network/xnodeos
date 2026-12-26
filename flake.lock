@@ -502,11 +502,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798106617,
-        "narHash": "sha256-ZmMs2zs9QXEbOkTIaef4op06UVIO0GGalC8j79A2PUk=",
+        "lastModified": 1798193414,
+        "narHash": "sha256-EZLQ93nHvT5qF43hgMJOIoe9dLuUZP0R+XbFX/oiqF4=",
         "owner": "Openmesh-Network",
         "repo": "xnode-manager",
-        "rev": "49360cc1d1ea01b60fa153251358a6e0cf6dbd10",
+        "rev": "bce3af4de0ba710d90e568e8ceddde438518bf5e",
         "type": "github"
       },
       "original": {
