@@ -30,33 +30,44 @@ in
     systemd.services."acme-order-renew-manager.xnode.local".script =
       lib.mkForce ''echo "selfsigned only"'';
 
-    services.xnode-manager = {
-      enable = true;
-      buildBase = {
-        container =
-          (lib.nixosSystem {
-            inherit pkgs;
-            modules = [
-              (
-                { pkgs, ... }@args:
-                {
-                  imports = [ inputs.self.nixosModules.app ];
+    services.xnode-manager.buildBase = {
+      container =
+        (lib.nixosSystem {
+          inherit pkgs;
+          modules = [
+            (
+              { pkgs, ... }@args:
+              {
+                imports = [ inputs.self.nixosModules.app ];
 
-                  config = {
-                    xnode = {
-                      xnode-config = pkgs.emptyDirectory;
-                      container.enable = args.lib.mkForce true;
-                      auto-update.enable = false;
-                      pin-state-version.enable = false;
-                    };
-                    system.stateVersion = args.config.system.nixos.release;
-                    nixpkgs.hostPlatform = args.lib.mkForce pkgs.stdenv.hostPlatform.system;
+                config = {
+                  xnode = {
+                    xnode-config = pkgs.emptyDirectory;
+                    container.enable = args.lib.mkForce true;
+                    auto-update.enable = false;
+                    pin-state-version.enable = false;
                   };
-                }
-              )
-            ];
-          }).config.system.build.toplevel.outPath;
-      };
+                  system.stateVersion = args.config.system.nixos.release;
+                  nixpkgs.hostPlatform = args.lib.mkForce pkgs.stdenv.hostPlatform.system;
+                };
+              }
+            )
+          ];
+        }).config.system.build.toplevel.outPath;
+    };
+
+    systemd.tmpfiles.rules = [
+      "d /run/xnode-shared 0755 root root -"
+      "d /run/xnode-shared/xnode-manager-pkg 0755 root root -"
+    ];
+    fileSystems."/run/xnode-shared/xnode-manager-pkg" = {
+      depends = [ "/nix" ];
+      fsType = "none";
+      device = "${config.services.xnode-manager.package}";
+      options = [
+        "bind"
+        "ro"
+      ];
     };
 
     xnode.reverse-proxy.https = builtins.listToAttrs (
