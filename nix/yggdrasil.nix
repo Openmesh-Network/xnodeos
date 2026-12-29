@@ -226,6 +226,15 @@ in
         networking.firewall.allowedTCPPorts = [ cfg.peer.port ];
       })
       (lib.mkIf cfg.proxy.enable {
+        # Remove once upstream gixy reaches 0.15.0+ (add support for inline comment skip)
+        services.nginx.checkConfig.skips = [
+          "default_server_flag"
+          "try_files_is_evil_too"
+          "proxy_buffering_off"
+          "ssl_ecdh_curve"
+          "ssrf"
+        ];
+
         # HTTP proxy
         services.nginx.virtualHosts."_" = lib.mkForce {
           default = true;
