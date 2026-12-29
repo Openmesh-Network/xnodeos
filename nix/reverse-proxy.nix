@@ -318,9 +318,6 @@ in
       appendHttpConfig = ''
         proxy_request_buffering off;
       '';
-      eventsConfig = ''
-        worker_connections 2048;
-      '';
 
       upstreams = lib.mkMerge (
         (builtins.concatMap (

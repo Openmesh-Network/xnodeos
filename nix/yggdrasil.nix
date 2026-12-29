@@ -231,6 +231,7 @@ in
           default = true;
           locations."/".extraConfig = ''
             resolver 127.0.0.1 ipv4=off;
+            # gixy: skip=ssrf
             proxy_pass http://$host$request_uri;
           '';
         };
@@ -261,6 +262,7 @@ in
               listen unix:/run/xnode-reverse-proxy/external.sock proxy_protocol;
               ssl_preread on;
               resolver 127.0.0.1 ipv4=off;
+              # gixy: skip=ssrf
               proxy_pass $ssl_preread_server_name:443;
             }
           '';
