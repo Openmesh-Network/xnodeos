@@ -10,6 +10,12 @@ in
 {
   config = lib.mkIf (debug != "") {
     # No debug disables password authentication entirely
+    services.getty.enable = true;
+    security.sudo.enable = true;
+
+    boot.initrd.systemd.emergencyAccess = true;
+    systemd.enableEmergencyMode = true;
+
     users.users.xnode = {
       password = debug;
       isNormalUser = true;
@@ -17,8 +23,5 @@ in
         "wheel"
       ];
     };
-
-    boot.initrd.systemd.emergencyAccess = true;
-    users.users.root.password = debug;
   };
 }

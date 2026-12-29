@@ -10,10 +10,10 @@
     ./os/boot.nix
     (import ./os/disks.nix { inherit inputs; })
     ./os/network.nix
+    ./minimal.nix
     ./state-version.nix
     ./name.nix
     (import ./os/manager.nix { inherit inputs; })
-    ./os/minimal.nix
     ./os/debug.nix
     ./auto-update.nix
     ./yggdrasil.nix

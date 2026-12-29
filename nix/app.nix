@@ -17,6 +17,7 @@ in
     ./xnode-config.nix
     ./nix-settings.nix
     ./manager.nix
+    ./minimal.nix
     ./state-version.nix
     ./name.nix
     ./auto-update.nix
